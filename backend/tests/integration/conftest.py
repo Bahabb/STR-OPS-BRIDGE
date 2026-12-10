@@ -14,7 +14,7 @@ from app.core.db import Base
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@localhost:5433/str_ops_bridge",
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/str_ops_bridge",
 )
 
 
