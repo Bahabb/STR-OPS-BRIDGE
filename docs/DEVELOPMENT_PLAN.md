@@ -123,3 +123,11 @@ To guarantee the sidecar goal is met without over-engineering or scope creep, de
 * **Invariants First:** Every PR and test case maps directly back to the core invariants (`tenant_id` isolation, idempotency, monotonic ordering, `Decimal` money, UTC + IANA timezones, and human-in-the-loop conflict resolution).
 * **Test Against Real PostgreSQL:** Never mock SQL constraints or transaction isolation—run integration tests against PostgreSQL 16 so unique constraints, `NUMERIC` precision, and row locks are verified for real.
 * **ADRs for Key Decisions:** Document non-obvious choices in `docs/ADRs/` (e.g., *ADR-001: Flagging Out-of-Order Events vs. Delay-Buffer Queues*, *ADR-002: Sidecar Canonical Event Envelope Design*).
+
+
+---
+
+## CI / Workflow Improvements (Future)
+
+* **Dependency Caching:** Add `cache: "pip"` to `actions/setup-python@v5` and `cache: "npm"` to `actions/setup-node@v4` in `.github/workflows/ci.yml` to avoid re-downloading packages on every run.
+* **Path Filters (Optional):** Add `paths` filters so `backend` and `frontend` jobs only run when their respective directories change if CI duration grows.

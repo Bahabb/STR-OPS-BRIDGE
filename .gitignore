@@ -34,3 +34,4 @@ Thumbs.db
 # Internal agent instructions & private context
 AGENTS.md
 docs/PROJECT_CONTEXT.md
+docs/SCRUM_Stories/*
