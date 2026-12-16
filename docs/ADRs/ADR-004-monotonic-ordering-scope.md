@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (Amended 2026-12-16 by ADR-005)
 - **Date:** 2026-12-16
-- **Context:** `str-ops-bridge` (Phase 1 — Story 1.3 & Phase 2 — Slice 2)
+- **Context:** `str-ops-bridge` (Phase 1 — STROPS-4 & Phase 2 — Slice 2)
 
 ---
 

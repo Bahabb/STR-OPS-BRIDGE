@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-10
-- **Context:** Story 1.2 (`POST /api/v1/events`)
+- **Context:** STROPS-3 (`POST /api/v1/events`)
 
 ## Decision
 

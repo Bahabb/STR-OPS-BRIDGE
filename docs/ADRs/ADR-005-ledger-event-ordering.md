@@ -8,7 +8,7 @@
 
 ## Context
 
-During Phase 1 design review for Story 1.3, we initially considered scoping monotonic `sequence_ts` ordering exclusively to `reservation.*` events, assuming `LedgerEntry` records were only derived downstream from reservation state changes.
+During Phase 1 design review for STROPS-4, we initially considered scoping monotonic `sequence_ts` ordering exclusively to `reservation.*` events, assuming `LedgerEntry` records were only derived downstream from reservation state changes.
 
 However, in real-world short-term rental operations, `ledger_entries` originate from multiple independent external sources and non-reservation causes:
 1. **Payment processors (Stripe, Adyen):** Chargebacks/disputes, dispute reversals, security deposit captures/releases, and partial refunds.
