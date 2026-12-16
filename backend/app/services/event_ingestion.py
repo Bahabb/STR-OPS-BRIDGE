@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
+from typing import Literal
 
-from sqlalchemy import select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +28,26 @@ async def ingest_event(session: AsyncSession, event: CanonicalEventIn) -> EventI
             f"not found for tenant '{event.tenant_id}'"
         )
 
+    event_ts_utc = event.sequence_ts.astimezone(UTC)
+    target_status: Literal["processed", "out_of_order_flagged"] = "processed"
+
+    if event.event_type.startswith("reservation."):
+        reservation_ref = event.payload.reservation_external_ref
+        lock_key = f"{event.tenant_id}:{reservation_ref}"
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext(:lock_key))"),
+            {"lock_key": lock_key},
+        )
+        last_event_ts = await session.scalar(
+            select(func.max(WebhookEvent.sequence_ts)).where(
+                WebhookEvent.tenant_id == event.tenant_id,
+                WebhookEvent.status == "processed",
+                WebhookEvent.payload_json["reservation_external_ref"].astext == reservation_ref,
+            )
+        )
+        if last_event_ts is not None and event_ts_utc < last_event_ts:
+            target_status = "out_of_order_flagged"
+
     stmt = (
         pg_insert(WebhookEvent)
         .values(
@@ -34,9 +55,9 @@ async def ingest_event(session: AsyncSession, event: CanonicalEventIn) -> EventI
             source=event.source,
             event_id=event.event_id,
             event_type=event.event_type,
-            sequence_ts=event.sequence_ts.astimezone(UTC),
+            sequence_ts=event_ts_utc,
             payload_json=event.payload.model_dump(mode="json"),
-            status="processed",
+            status=target_status,
             processed_at=datetime.now(UTC),
         )
         .on_conflict_do_nothing(constraint="uq_webhook_events_idempotency")
@@ -53,7 +74,7 @@ async def ingest_event(session: AsyncSession, event: CanonicalEventIn) -> EventI
         )
 
     return EventIngestionOut(
-        status="processed",
+        status=target_status,
         event_id=event.event_id,
         tenant_id=event.tenant_id,
         id=inserted_id,
