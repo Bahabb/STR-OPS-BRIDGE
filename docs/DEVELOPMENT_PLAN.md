@@ -101,6 +101,7 @@ To guarantee the sidecar goal is met without over-engineering or scope creep, de
 * **Deliverables:**
   * `Reservation`, `CleaningTask`, and `LedgerEntry` models using `NUMERIC(12, 2)` and UTC + IANA timezone fields.
   * Single-transaction reconciliation service handling `reservation.confirmed`, `reservation.extended` / `modified`, `reservation.cancelled`, and payment/payout events (`booking_charge`, `modification_delta`, `refund`, `payout`).
+  * Monotonic ordering guard (`sequence_ts < last_event_ts`) for `ledger.*` events scoped to `(tenant_id, ledger_external_ref)` (per ADR-005).
   * Row-level locking (`SELECT ... FOR UPDATE`) on `Reservation` to prevent concurrent event race conditions.
 * **Exit Gate:** Pytest suite verifies checkout-anchored cleaning shifts across DST/IANA timezones, exact `Decimal` ledger discrepancy detection, and protection of `completed` cleaning tasks on late cancellations.
 

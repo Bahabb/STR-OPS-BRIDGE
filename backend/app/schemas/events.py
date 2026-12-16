@@ -2,7 +2,7 @@ import uuid
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
 
 def _reject_float(value: Any) -> Any:
@@ -35,11 +35,17 @@ class CanonicalEventIn(BaseModel):
     event_type: str = Field(..., min_length=1, max_length=64)
     payload: EventPayload
 
+    @model_validator(mode="after")
+    def _require_reservation_ref_for_reservation_events(self) -> "CanonicalEventIn":
+        if self.event_type.startswith("reservation.") and not self.payload.reservation_external_ref:
+            raise ValueError("reservation_external_ref is required for reservation.* events")
+        return self
+
 
 class EventIngestionOut(BaseModel):
     """Response contract for event ingestion."""
 
-    status: Literal["processed", "duplicate_ignored"]
+    status: Literal["processed", "duplicate_ignored", "out_of_order_flagged"]
     event_id: str
     tenant_id: str
     id: uuid.UUID | None = None

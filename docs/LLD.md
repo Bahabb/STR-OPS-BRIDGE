@@ -77,6 +77,7 @@ All tables use `UUID` primary keys (`gen_random_uuid()`), `TIMESTAMPTZ` for UTC 
 | `recorded_amount` | `NUMERIC(12, 2)` | `NOT NULL` | |
 | `currency` | `CHAR(3)` | `NOT NULL` | |
 | `reconciliation_status` | `VARCHAR(32)` | `NOT NULL` | `matched` \| `discrepancy_flagged` |
+| `last_event_ts` | `TIMESTAMPTZ` | `NULL` | Monotonic ordering guard for `ledger.*` events (`(tenant_id, ledger_external_ref)`) |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL`, default `now()` | |
 
 ### 1.6 `conflict_review_items` (Slice 3)
