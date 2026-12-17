@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchEvents, WebhookEventOut } from "./api/events";
+import styles from "./App.module.css";
 import { EventSimulatorForm } from "./components/EventSimulatorForm";
 import { TenantSelector } from "./components/TenantSelector";
 import { WebhookEventLogTable } from "./components/WebhookEventLogTable";
@@ -30,14 +31,12 @@ export default function App() {
   }, [activeTenant, loadEvents]);
 
   return (
-    <div className="min-h-screen bg-[#0B1117] text-[#E6EDF3]">
-      <header className="border-b border-[#22303C] bg-[#111A22] px-6 py-3.5">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h1 className="text-base font-semibold tracking-tight text-[#E6EDF3]">
-              str-ops-bridge
-            </h1>
-            <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-300">
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <div className={styles.brand}>
+            <h1 className={styles.title}>str-ops-bridge</h1>
+            <span className="console-badge console-badge--processed">
               Sidecar Operator Console
             </span>
           </div>
@@ -49,9 +48,9 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+      <main className={styles.main}>
+        <div className={styles.grid}>
+          <div className={styles.simulatorCol}>
             <EventSimulatorForm
               activeTenant={activeTenant}
               onEventIngested={() => {
@@ -59,7 +58,7 @@ export default function App() {
               }}
             />
           </div>
-          <div className="lg:col-span-7">
+          <div className={styles.logCol}>
             <WebhookEventLogTable
               events={events}
               loading={loading}

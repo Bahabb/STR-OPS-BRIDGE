@@ -1,0 +1,116 @@
+:root {
+  --bg-canvas: #0b1117;
+  --bg-surface: #111a22;
+  --border-hairline: #22303c;
+  --border-hover: #374b5e;
+  --text-primary: #e6edf3;
+  --text-muted: #8b9bb0;
+  --accent-emerald: #10b981;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.console-panel {
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  padding: 1.25rem;
+}
+
+.console-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.console-panel-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.console-panel-subtitle {
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.console-btn-primary {
+  border-radius: 0.375rem;
+  background-color: var(--accent-emerald);
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bg-canvas);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.console-btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.console-btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.console-btn-secondary {
+  border-radius: 0.25rem;
+  border: 1px solid var(--border-hairline);
+  background: transparent;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.console-btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.console-btn-secondary:disabled {
+  opacity: 0.5;
+}
+
+.console-alert-error {
+  border-radius: 0.375rem;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  background-color: rgba(76, 5, 25, 0.3);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  color: #fecdd3;
+}
+
+.console-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.25rem;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+  padding: 0.125rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.console-badge--processed {
+  border-color: rgba(16, 185, 129, 0.3);
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+}
+
+.console-badge--duplicate_ignored {
+  border-color: rgba(100, 116, 139, 0.3);
+  background-color: rgba(100, 116, 139, 0.15);
+  color: #cbd5e1;
+}
+
+.console-badge--out_of_order_flagged {
+  border-color: rgba(245, 158, 11, 0.4);
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #fcd34d;
+}

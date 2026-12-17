@@ -105,8 +105,8 @@ describe("WebhookEventLogTable", () => {
     const duplicateBadge = screen.getByText("duplicate_ignored");
     const outOfOrderBadge = screen.getByText("out_of_order_flagged");
 
-    expect(processedBadge.className).toContain("emerald");
-    expect(duplicateBadge.className).toContain("slate");
-    expect(outOfOrderBadge.className).toContain("amber");
+    expect(processedBadge.className).toContain("console-badge--processed");
+    expect(duplicateBadge.className).toContain("console-badge--duplicate_ignored");
+    expect(outOfOrderBadge.className).toContain("console-badge--out_of_order_flagged");
   });
 });

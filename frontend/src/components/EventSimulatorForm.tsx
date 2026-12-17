@@ -4,6 +4,7 @@ import {
   EventIngestionOut,
   ingestEvent,
 } from "../api/events";
+import styles from "./EventSimulatorForm.module.css";
 
 interface EventSimulatorFormProps {
   activeTenant: string;
@@ -77,13 +78,11 @@ export function EventSimulatorForm({
   }
 
   return (
-    <section className="rounded-lg border border-[#22303C] bg-[#111A22] p-5">
-      <div className="mb-4 flex items-center justify-between">
+    <section className="console-panel">
+      <div className="console-panel-header">
         <div>
-          <h2 className="text-sm font-semibold text-[#E6EDF3]">
-            Event simulator
-          </h2>
-          <p className="mt-0.5 text-xs text-[#8B9BB0]">
+          <h2 className="console-panel-title">Event simulator</h2>
+          <p className="console-panel-subtitle">
             Replay or send a canonical JSON event to POST /api/v1/events.
           </p>
         </div>
@@ -94,14 +93,14 @@ export function EventSimulatorForm({
             setError(null);
             setResult(null);
           }}
-          className="rounded border border-[#22303C] px-2.5 py-1 text-xs text-[#8B9BB0] transition-colors hover:border-[#374B5E] hover:text-[#E6EDF3]"
+          className="console-btn-secondary"
         >
           New sample
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <label htmlFor="event-json-input" className="sr-only">
+      <form onSubmit={handleSubmit} className={styles.form}>
+        <label htmlFor="event-json-input" className={styles.srOnly}>
           Canonical event JSON
         </label>
         <textarea
@@ -110,33 +109,28 @@ export function EventSimulatorForm({
           onChange={(e) => setJsonInput(e.target.value)}
           rows={13}
           spellCheck={false}
-          className="w-full rounded-md border border-[#22303C] bg-[#0B1117] p-3 font-mono text-xs leading-relaxed text-[#E6EDF3] outline-none transition-colors focus:border-[#10B981] focus:ring-1 focus:ring-[#10B981]"
+          className={styles.textarea}
         />
 
-        <div className="flex items-center justify-between gap-3">
+        <div className={styles.actions}>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-md bg-[#10B981] px-4 py-2 text-xs font-semibold text-[#0B1117] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="console-btn-primary"
           >
             {submitting ? "Sending event..." : "Send event"}
           </button>
 
           {result && (
-            <div
-              role="status"
-              className="rounded border border-[#22303C] bg-[#0B1117] px-3 py-1.5 font-mono text-xs text-[#E6EDF3]"
-            >
-              Status: <span className="font-semibold text-[#10B981]">{result.status}</span>
+            <div role="status" className={styles.statusBox}>
+              Status:{" "}
+              <span className={styles.statusValue}>{result.status}</span>
             </div>
           )}
         </div>
 
         {error && (
-          <div
-            role="alert"
-            className="rounded-md border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs text-rose-200"
-          >
+          <div role="alert" className="console-alert-error">
             {error}
           </div>
         )}
