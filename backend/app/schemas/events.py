@@ -49,3 +49,19 @@ class EventIngestionOut(BaseModel):
     event_id: str
     tenant_id: str
     id: uuid.UUID | None = None
+
+
+class WebhookEventOut(BaseModel):
+    """Response contract for audited webhook event records."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    tenant_id: str
+    source: str
+    event_id: str
+    event_type: str
+    sequence_ts: AwareDatetime
+    payload_json: dict[str, Any]
+    status: str
+    processed_at: AwareDatetime
