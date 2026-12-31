@@ -79,3 +79,19 @@ async def ingest_event(session: AsyncSession, event: CanonicalEventIn) -> EventI
         tenant_id=event.tenant_id,
         id=inserted_id,
     )
+
+
+async def list_events(
+    session: AsyncSession,
+    tenant_id: str,
+    limit: int = 100,
+) -> list[WebhookEvent]:
+    """Return webhook events scoped strictly to tenant_id, ordered newest-first."""
+    stmt = (
+        select(WebhookEvent)
+        .where(WebhookEvent.tenant_id == tenant_id)
+        .order_by(WebhookEvent.processed_at.desc(), WebhookEvent.sequence_ts.desc())
+        .limit(limit)
+    )
+    result = await session.scalars(stmt)
+    return list(result.all())

@@ -1,0 +1,79 @@
+.errorSpacing {
+  margin-bottom: 1rem;
+}
+
+.emptyState {
+  border-radius: 0.375rem;
+  border: 1px dashed var(--border-hairline);
+  background-color: var(--bg-canvas);
+  padding: 2rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.75rem;
+}
+
+.theadRow {
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+}
+
+.th {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  font-weight: 500;
+}
+
+.thLast {
+  padding: 0.5rem 0;
+  font-weight: 500;
+}
+
+.tbody {
+  border-top: 1px solid rgba(34, 48, 60, 0.6);
+}
+
+.row {
+  border-bottom: 1px solid rgba(34, 48, 60, 0.6);
+}
+
+.row:hover {
+  background-color: rgba(11, 17, 23, 0.6);
+}
+
+.cellEventId {
+  padding: 0.625rem 0.75rem 0.625rem 0;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.cellMonoMuted {
+  padding: 0.625rem 0.75rem 0.625rem 0;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.cellMuted {
+  padding: 0.625rem 0.75rem 0.625rem 0;
+  color: var(--text-muted);
+}
+
+.cellStatus {
+  padding: 0.625rem 0.75rem 0.625rem 0;
+}
+
+.cellSequence {
+  padding: 0.625rem 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}

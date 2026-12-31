@@ -1,0 +1,60 @@
+.page {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.header {
+  border-bottom: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  padding: 0.875rem 1.5rem;
+}
+
+.headerInner {
+  margin: 0 auto;
+  display: flex;
+  max-width: 80rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.main {
+  margin: 0 auto;
+  max-width: 80rem;
+  padding: 1.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .simulatorCol {
+    grid-column: span 5 / span 5;
+  }
+
+  .logCol {
+    grid-column: span 7 / span 7;
+  }
+}
