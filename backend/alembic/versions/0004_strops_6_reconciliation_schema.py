@@ -1,4 +1,4 @@
-"""STROPS-6: Slice 2 reconciliation schema (reservations, cleaning_tasks, ledger_entries, conflict_review_items).
+"""STROPS-6: Slice 2 reconciliation schema.
 
 Revision ID: 0004_strops_6_schema
 Revises: 0003_story_1_3_ordering_index
@@ -8,8 +8,9 @@ Create Date: 2026-12-31
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic import op
 from sqlalchemy.dialects import postgresql
+
+from alembic import op
 
 revision: str = "0004_strops_6_schema"
 down_revision: str | None = "0003_story_1_3_ordering_index"
@@ -34,7 +35,11 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
         sa.ForeignKeyConstraint(["property_id"], ["properties.id"]),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint("tenant_id", "external_ref", name="uq_reservations_tenant_external_ref"),
+        sa.UniqueConstraint(
+            "tenant_id",
+            "external_ref",
+            name="uq_reservations_tenant_external_ref",
+        ),
     )
     op.create_index("ix_reservations_tenant_id", "reservations", ["tenant_id"])
 
@@ -71,7 +76,11 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_ledger_entries_tenant_id", "ledger_entries", ["tenant_id"])
-    op.create_index("ix_ledger_entries_ledger_external_ref", "ledger_entries", ["ledger_external_ref"])
+    op.create_index(
+        "ix_ledger_entries_ledger_external_ref",
+        "ledger_entries",
+        ["ledger_external_ref"],
+    )
 
     op.create_table(
         "conflict_review_items",
