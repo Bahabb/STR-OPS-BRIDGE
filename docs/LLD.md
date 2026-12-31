@@ -60,7 +60,8 @@ All tables use `UUID` primary keys (`gen_random_uuid()`), `TIMESTAMPTZ` for UTC 
 | `id` | `UUID` | `PK`, default `gen_random_uuid()` | |
 | `tenant_id` | `VARCHAR(64)` | `NOT NULL`, indexed | |
 | `property_id` | `UUID` | `FK -> properties.id`, `NOT NULL` | |
-| `reservation_id` | `UUID` | `FK -> reservations.id`, `NOT NULL` | |
+| `reservation_id` | `UUID` | `FK -> reservations.id`, `NULL` | Nullable for standalone `ledger.*` events (ADR-005) |
+| `ledger_external_ref` | `VARCHAR(128)` | `NULL`, indexed | Upstream ledger/payout ref for `ledger.*` ordering |
 | `scheduled_start_utc` | `TIMESTAMPTZ` | `NOT NULL` | Derived from `checkout_utc` + `default_checkout_hour` |
 | `property_local_time` | `VARCHAR(64)` | `NOT NULL` | ISO local time in `Property.timezone` |
 | `status` | `VARCHAR(32)` | `NOT NULL` | `scheduled` \| `rescheduled` \| `in_progress` \| `completed` \| `cancelled` |
@@ -71,7 +72,8 @@ All tables use `UUID` primary keys (`gen_random_uuid()`), `TIMESTAMPTZ` for UTC 
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | `PK`, default `gen_random_uuid()` | |
 | `tenant_id` | `VARCHAR(64)` | `NOT NULL`, indexed | |
-| `reservation_id` | `UUID` | `FK -> reservations.id`, `NOT NULL` | |
+| `reservation_id` | `UUID` | `FK -> reservations.id`, `NULL` | Nullable for standalone `ledger.*` events (ADR-005) |
+| `ledger_external_ref` | `VARCHAR(128)` | `NULL`, indexed | Upstream ledger/payout ref for `ledger.*` ordering |
 | `entry_type` | `VARCHAR(32)` | `NOT NULL` | `booking_charge` \| `modification_delta` \| `refund` \| `payout` |
 | `expected_amount` | `NUMERIC(12, 2)` | `NOT NULL` | |
 | `recorded_amount` | `NUMERIC(12, 2)` | `NOT NULL` | |
@@ -80,7 +82,7 @@ All tables use `UUID` primary keys (`gen_random_uuid()`), `TIMESTAMPTZ` for UTC 
 | `last_event_ts` | `TIMESTAMPTZ` | `NULL` | Monotonic ordering guard for `ledger.*` events (`(tenant_id, ledger_external_ref)`) |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL`, default `now()` | |
 
-### 1.6 `conflict_review_items` (Slice 3)
+### 1.6 `conflict_review_items` (Slice 2 insert-only; Slice 3 API & UI)
 | Column | Type | Constraints | Notes |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | `PK`, default `gen_random_uuid()` | |
@@ -113,17 +115,17 @@ All tables use `UUID` primary keys (`gen_random_uuid()`), `TIMESTAMPTZ` for UTC 
 ### 2.2 Cleaning Handoff Transitions
 | Event Type | Current `CleaningTask.status` | Action |
 | :--- | :--- | :--- |
-| `reservation.confirmed` | *(none)* | Create `CleaningTask` (`status = "scheduled"`) anchored to `checkout_utc` + `default_checkout_hour` in `Property.timezone`. |
+| `reservation.confirmed` | *(none)* | Create `CleaningTask` (`status = "scheduled"`) using `checkout_utc` directly when provided, or `default_checkout_hour` in `Property.timezone` if `checkout_utc` has no time component. |
 | `reservation.extended` / `modified` | `scheduled` or `rescheduled` | Update `scheduled_start_utc` & `property_local_time`, set `status = "rescheduled"`. |
 | `reservation.extended` / `modified` | `in_progress` or `completed` | Leave untouched; open `ConflictReviewItem` (`post_cleaning_modification`). |
 | `reservation.cancelled` | `scheduled` or `rescheduled` | Set `status = "cancelled"`. |
 | `reservation.cancelled` | `in_progress` or `completed` | Preserve status; open `ConflictReviewItem` (`post_cleaning_modification`). |
 
 ### 2.3 Ledger Reconciliation Transitions (Slice 2)
-* **Exact Comparison:** Compare `expected_amount` and `recorded_amount` using Python `Decimal` / PostgreSQL `NUMERIC(12, 2)`, and verify `event.currency == reservation.currency`.
+* **Exact Comparison:** Compare `expected_amount` and `recorded_amount` using Python `Decimal` / PostgreSQL `NUMERIC(12, 2)`, and verify `event.currency == reservation.currency`. On `reservation.confirmed`, `recorded_amount` defaults to `0.00` if omitted from payload.
 * **Matched:** If `expected_amount == recorded_amount` and currencies match $\rightarrow$ set `LedgerEntry.reconciliation_status = "matched"`.
 * **Discrepancy:** If `expected_amount != recorded_amount` or currencies mismatch $\rightarrow$ set `LedgerEntry.reconciliation_status = "discrepancy_flagged"` and open a `ConflictReviewItem` (`conflict_type = "ledger_discrepancy"`).
-* **Event Mapping:** `reservation.confirmed` $\rightarrow$ `booking_charge`; `reservation.extended` / `modified` $\rightarrow$ `modification_delta`; `reservation.cancelled` $\rightarrow$ `refund` / `payout`.
+* **Event Mapping:** `reservation.confirmed` $\rightarrow$ `booking_charge`; `reservation.extended` / `modified` $\rightarrow$ `modification_delta`; `reservation.cancelled` $\rightarrow$ `refund` / `payout`; `ledger.*` $\rightarrow$ standalone or reservation-linked entries serialized via `pg_advisory_xact_lock` on `(tenant_id, ledger_external_ref)`.
 
 ---
 
