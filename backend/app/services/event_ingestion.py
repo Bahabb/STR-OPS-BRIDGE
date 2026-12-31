@@ -5,9 +5,12 @@ from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.conflict_review_item import ConflictReviewItem
 from app.models.property import Property
+from app.models.reservation import Reservation
 from app.models.webhook_event import WebhookEvent
 from app.schemas.events import CanonicalEventIn, EventIngestionOut
+from app.services.reconciler import reconcile_reservation_event
 
 
 class PropertyNotFoundError(Exception):
@@ -16,13 +19,13 @@ class PropertyNotFoundError(Exception):
 
 async def ingest_event(session: AsyncSession, event: CanonicalEventIn) -> EventIngestionOut:
     """Validate tenant property ownership and atomically ingest a canonical webhook event."""
-    prop_id = await session.scalar(
-        select(Property.id).where(
+    prop = await session.scalar(
+        select(Property).where(
             Property.tenant_id == event.tenant_id,
             Property.external_ref == event.payload.property_external_ref,
         )
     )
-    if prop_id is None:
+    if prop is None:
         raise PropertyNotFoundError(
             f"Property '{event.payload.property_external_ref}' "
             f"not found for tenant '{event.tenant_id}'"
@@ -64,14 +67,46 @@ async def ingest_event(session: AsyncSession, event: CanonicalEventIn) -> EventI
         .returning(WebhookEvent.id)
     )
     inserted_id = await session.scalar(stmt)
-    await session.commit()
 
     if inserted_id is None:
+        await session.commit()
         return EventIngestionOut(
             status="duplicate_ignored",
             event_id=event.event_id,
             tenant_id=event.tenant_id,
         )
+
+    webhook_event = await session.get(WebhookEvent, inserted_id)
+    assert webhook_event is not None
+
+    if target_status == "out_of_order_flagged":
+        res_id = None
+        if event.event_type.startswith("reservation.") and event.payload.reservation_external_ref:
+            res_id = await session.scalar(
+                select(Reservation.id).where(
+                    Reservation.tenant_id == event.tenant_id,
+                    Reservation.external_ref == event.payload.reservation_external_ref,
+                )
+            )
+        session.add(
+            ConflictReviewItem(
+                tenant_id=event.tenant_id,
+                property_id=prop.id,
+                reservation_id=res_id,
+                webhook_event_id=webhook_event.id,
+                conflict_type="out_of_order_event",
+                urgency="medium",
+                suggested_action=(
+                    f"Out-of-order {event.event_type} event '{event.event_id}' arrived with "
+                    f"sequence_ts {event_ts_utc.isoformat()}."
+                ),
+                status="open",
+            )
+        )
+    elif event.event_type.startswith("reservation."):
+        await reconcile_reservation_event(session, prop, webhook_event, event)
+
+    await session.commit()
 
     return EventIngestionOut(
         status=target_status,

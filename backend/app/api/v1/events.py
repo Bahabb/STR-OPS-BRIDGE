@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_db
 from app.schemas.events import CanonicalEventIn, EventIngestionOut, WebhookEventOut
 from app.services.event_ingestion import PropertyNotFoundError, ingest_event, list_events
+from app.services.reconciler import ReservationNotFoundError
 
 router = APIRouter(prefix="/api/v1/events", tags=["events"])
 
@@ -29,5 +30,5 @@ async def post_event(
     """Ingest a canonical webhook event with strict tenant isolation and idempotency."""
     try:
         return await ingest_event(db, event)
-    except PropertyNotFoundError as exc:
+    except (PropertyNotFoundError, ReservationNotFoundError) as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
